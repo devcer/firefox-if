@@ -1,21 +1,30 @@
-let openWindowWithMetaData = () => {
-  browser.windows.create({
-    url: ['popup/popup.html'],
-    height: 500,
-    width: 500,
-    type: 'popup'
-  });
-};
+"use strict";
 
-browser.menus.create({
-  id: "image-selection",
-  title: "View image details",
-  contexts: ["image"]
+const MENU_ID = "image-selection";
+
+async function openMetadataWindow() {
+  try {
+    await browser.windows.create({
+      url: ["popup/popup.html"],
+      height: 500,
+      width: 500,
+      type: "popup",
+    });
+  } catch (error) {
+    console.error("FirefoxIF: could not open the metadata window.", error);
+  }
+}
+
+browser.runtime.onInstalled.addListener(() => {
+  browser.menus.create({
+    id: MENU_ID,
+    title: "View image details",
+    contexts: ["image"],
+  });
 });
 
-browser.menus.onClicked.addListener(function(info, tab) {
-  if (info.menuItemId == "image-selection") {
-    openWindowWithMetaData();
+browser.menus.onClicked.addListener((info) => {
+  if (info.menuItemId === MENU_ID) {
+    void openMetadataWindow();
   }
 });
-
