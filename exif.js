@@ -360,8 +360,11 @@
         http.onload = function(e) {
             if (this.status == 200 || this.status === 0) {
                 callback(this.response);
+            } else {
+                callback(null);
             }
         };
+        http.onerror = function() { callback(null); };
         http.send();
     }
 
@@ -391,6 +394,7 @@
                     handleBinaryFile(e.target.result);
                 };
                 objectURLToBlob(img.src, function (blob) {
+                    if (!blob) { img.exifdata = {}; img.exifError = "Could not load image"; if (callback) callback.call(img); return; }
                     fileReader.readAsArrayBuffer(blob);
                 });
             } else {
@@ -399,9 +403,16 @@
                     if (this.status == 200 || this.status === 0) {
                         handleBinaryFile(http.response);
                     } else {
-                        throw "Could not load image";
+                        img.exifdata = {};
+                        img.exifError = "Could not load image (HTTP " + this.status + ")";
+                        if (callback) callback.call(img);
                     }
                     http = null;
+                };
+                http.onerror = function() {
+                    img.exifdata = {};
+                    img.exifError = "Could not load image. The site may block cross-origin reads.";
+                    if (callback) callback.call(img);
                 };
                 http.open("GET", img.src, true);
                 http.responseType = "arraybuffer";
